@@ -11,13 +11,14 @@ help: ## Show this list
 		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
 # ---------------------------------------------------------------- setup
-setup: env install ## First-time setup: .env and the Python environment
+setup: env install ## First-time setup: .env, Python environment, git hooks
 
 env: ## Create .env from .env.example if it does not exist
 	@test -f .env || (cp .env.example .env && echo "Created .env from .env.example")
 
-install: ## Install Python and the dev tools
+install: ## Install Python and the dev tools and the git hooks
 	uv sync --all-groups
+	uv run pre-commit install
 
 # ---------------------------------------------------------------- infrastructure
 up: env ## Start Redpanda, Console, TimescaleDB and Redis, and wait until healthy
